@@ -1,38 +1,43 @@
-// ===== Register Page =====
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { User, Mail, Lock, Phone, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { User, Mail, Lock, Phone, Eye, EyeOff, UserPlus } from 'lucide-react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
-import { motion } from 'framer-motion';
 
 const Register = () => {
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', phone: '' });
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    password: '',
+    confirmPassword: '',
+  });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!formData.name || !formData.email || !formData.password) {
-      return toast.error('Please fill all required fields');
-    }
-    if (formData.password.length < 6) {
-      return toast.error('Password must be at least 6 characters');
+    if (formData.password !== formData.confirmPassword) {
+      return toast.error('Passwords do not match');
     }
 
     setLoading(true);
     try {
-      const res = await axios.post('/api/auth/register', formData);
+      const res = await axios.post('/api/auth/register', {
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        password: formData.password,
+      });
+
       login(res.data.data);
-      toast.success('Account created successfully!');
+      toast.success('Registration successful! Welcome to NextGen.');
       navigate('/dashboard');
     } catch (error) {
       toast.error(error.response?.data?.message || 'Registration failed');
@@ -42,77 +47,140 @@ const Register = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20" style={{ background: 'var(--gradient-hero)' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="glass-card p-8">
-          <div className="text-center mb-8">
-            <div className="w-14 h-14 mx-auto rounded-xl flex items-center justify-center mb-4" style={{ background: 'var(--gradient-primary)' }}>
-              <UserPlus size={28} color="white" />
-            </div>
-            <h1 className="text-2xl font-bold gradient-text">Create Account</h1>
-            <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>Join NextGen and start booking today</p>
+  return (
+    <div className="auth-container">
+      <div className="auth-card">
+        <div className="text-center mb-10">
+          <div className="w-16 h-16 bg-black rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-2xl scale-110 -rotate-3 hover:rotate-0 transition-transform duration-500">
+            <UserPlus size={28} color="white" />
           </div>
+          <h1 className="text-4xl font-black text-gray-900 tracking-tighter uppercase italic">Register</h1>
+          <p className="mt-3 text-[10px] font-black uppercase tracking-[0.3em] text-emerald-500">Join the NextZen Elite</p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Full Name *</label>
+              <label className="input-label">Full Identity</label>
               <div className="relative">
-                <User size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
-                <input type="text" name="name" className="input-field pl-10" placeholder="John Doe" value={formData.name} onChange={handleChange} required />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Email *</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
-                <input type="email" name="email" className="input-field pl-10" placeholder="you@example.com" value={formData.email} onChange={handleChange} required />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Phone</label>
-              <div className="relative">
-                <Phone size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
-                <input type="tel" name="phone" className="input-field pl-10" placeholder="+91 98765 43210" value={formData.phone} onChange={handleChange} />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Password *</label>
-              <div className="relative">
-                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
+                <User size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
                 <input
-                  type={showPassword ? 'text' : 'password'}
-                  name="password"
-                  className="input-field pl-10 pr-10"
-                  placeholder="Min 6 characters"
-                  value={formData.password}
+                  type="text"
+                  name="name"
+                  className="auth-input pl-14"
+                  placeholder="John Doe"
+                  value={formData.name}
                   onChange={handleChange}
                   required
                 />
-                <button type="button" className="absolute right-3 top-1/2 -translate-y-1/2" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }} onClick={() => setShowPassword(!showPassword)}>
+              </div>
+            </div>
+
+            <div>
+              <label className="input-label">Contact Link</label>
+              <div className="relative">
+                <Phone size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+                <input
+                  type="tel"
+                  name="phone"
+                  className="auth-input pl-14"
+                  placeholder="9876543210"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  required
+                  maxLength={10}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="input-label">Digital Address (Email)</label>
+            <div className="relative">
+              <Mail size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                type="email"
+                name="email"
+                className="auth-input pl-14"
+                placeholder="identity@nextzen.com"
+                value={formData.email}
+                onChange={handleChange}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div>
+              <label className="input-label">Access Key</label>
+              <div className="relative">
+                <Lock size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  className="auth-input pl-14 pr-12"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={handleChange}
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300 hover:text-black transition-colors"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
-            <button type="submit" className="btn-primary w-full justify-center" disabled={loading} style={{ opacity: loading ? 0.7 : 1, marginTop: '8px' }}>
-              {loading ? 'Creating Account...' : 'Create Account'}
-            </button>
-          </form>
+            <div>
+              <label className="input-label">Verify Key</label>
+              <div className="relative">
+                <Lock size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  className="auth-input pl-14"
+                  placeholder="••••••••"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
+          </div>
 
-          <p className="text-center mt-6 text-sm" style={{ color: 'var(--text-muted)' }}>
-            Already have an account?{' '}
-            <Link to="/login" className="font-semibold no-underline" style={{ color: 'var(--primary-light)' }}>Sign In</Link>
+          <div className="flex items-start gap-3 py-2">
+            <input id="terms" type="checkbox" required className="mt-1 h-4 w-4 accent-black" />
+            <label htmlFor="terms" className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-relaxed">
+              Accepting <a href="#" className="text-black hover:text-emerald-500">Terms of Service</a> & <a href="#" className="text-black hover:text-emerald-500">Privacy Protocols</a>.
+            </label>
+          </div>
+
+          <button
+            type="submit"
+            className="btn-auth group flex items-center justify-center gap-3"
+            disabled={loading}
+          >
+            {loading ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <>Establish Connection <ChevronRight size={18} className="transition-transform group-hover:translate-x-1" /></>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-10 pt-8 border-t border-gray-50 text-center">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
+            Already authenticated?{' '}
+            <Link to="/login" className="text-black hover:text-emerald-500 transition-colors">
+              Enter Platform
+            </Link>
           </p>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 };

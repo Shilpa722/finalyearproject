@@ -1,82 +1,73 @@
-// ===== Car Card Component =====
-// Displays a single car in a visually attractive card format
-
 import { Link } from 'react-router-dom';
 import { MapPin, Fuel, Users, Star, Gauge } from 'lucide-react';
 
 const CarCard = ({ car }) => {
   return (
-    <div
-      className="glass-card overflow-hidden transition-all duration-300 hover:scale-[1.02]"
-      style={{ animation: 'pulse-glow 4s ease-in-out infinite' }}
-    >
-      {/* Car Image */}
-      <div className="relative h-48 overflow-hidden">
+    <div className="clean-card transition-all duration-300 hover:shadow-hover hover:-translate-y-1 bg-white flex flex-col h-full group">
+      {/* Car Image Area */}
+      <div className="relative h-56 overflow-hidden bg-gray-100 p-4 flex items-center justify-center">
         <img
           src={car.image || '/images/default-car.png'}
           alt={car.name}
-          className="w-full h-full object-cover transition-transform duration-500 hover:scale-110"
+          className="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
           onError={(e) => {
-            e.target.src = `https://placehold.co/600x300/1e293b/6366f1?text=${encodeURIComponent(car.name)}`;
+            e.target.src = `https://placehold.co/600x300/f3f4f6/111827?text=${encodeURIComponent(car.name)}`;
           }}
         />
-        {/* Price Badge */}
-        <div
-          className="absolute top-3 right-3 px-3 py-1.5 rounded-full text-sm font-bold"
-          style={{ background: 'var(--gradient-primary)', color: 'white' }}
-        >
-          ₹{car.pricePerDay}/day
-        </div>
         {/* Type Badge */}
-        <div
-          className="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold uppercase"
-          style={{ background: 'rgba(15, 23, 42, 0.8)', color: 'var(--accent)', border: '1px solid var(--accent)' }}
-        >
+        <div className="absolute top-3 left-3 bg-white px-3 py-1 rounded-full text-xs font-bold uppercase shadow-sm border border-gray-100 text-gray-800">
           {car.type}
         </div>
       </div>
 
       {/* Card Body */}
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-2">
+      <div className="p-6 flex flex-col flex-grow border-t border-gray-100">
+        <div className="flex justify-between items-start mb-2">
+          <h3 className="text-xl font-extrabold text-gray-900 tracking-tight line-clamp-1">{car.name}</h3>
+          <div className="flex items-center gap-1 bg-gray-50 px-2 py-1 rounded-md text-sm border border-gray-100 shadow-sm">
+            <Star size={14} fill="#f59e0b" color="#f59e0b" />
+            <span className="font-bold text-gray-800">{car.rating}</span>
+          </div>
+        </div>
+        
+        <p className="text-sm text-gray-500 mb-6 font-semibold uppercase tracking-wider">{car.brand} • {car.year}</p>
+
+        {/* Specs Grid */}
+        <div className="grid grid-cols-2 gap-4 mb-8">
+          <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50/50 p-2 rounded-lg">
+            <Fuel size={14} className="text-gray-400" />
+            <span className="capitalize font-medium">{car.fuel}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50/50 p-2 rounded-lg">
+            <Gauge size={14} className="text-gray-400" />
+            <span className="capitalize font-medium">{car.transmission}</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50/50 p-2 rounded-lg">
+            <Users size={14} className="text-gray-400" />
+            <span className="font-medium">{car.seats} Seats</span>
+          </div>
+          <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50/50 p-2 rounded-lg">
+            <MapPin size={14} className="text-gray-400" />
+            <span className="truncate font-medium">{car.location}</span>
+          </div>
+        </div>
+
+        {/* Footer Area */}
+        <div className="mt-auto pt-6 border-t border-gray-100 flex items-center justify-between">
           <div>
-            <h3 className="text-lg font-bold" style={{ color: 'var(--text-primary)' }}>{car.name}</h3>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>{car.brand} · {car.year}</p>
+            <span className="text-[10px] uppercase font-bold text-gray-400 tracking-widest block mb-1">Price / Day</span>
+            <div className="flex items-baseline gap-1">
+              <span className="text-2xl font-black text-gray-900">₹{car.pricePerDay}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1">
-            <Star size={14} fill="var(--warning)" color="var(--warning)" />
-            <span className="text-sm font-semibold">{car.rating}</span>
-          </div>
+          
+          <Link
+            to={`/cars/${car._id}`}
+            className="btn-primary no-underline text-sm px-6 py-3 rounded-xl shadow-sm hover:shadow-md"
+          >
+            Book Now
+          </Link>
         </div>
-
-        {/* Car Specs */}
-        <div className="flex flex-wrap items-center gap-3 my-4">
-          <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            <Fuel size={13} color="var(--accent)" />
-            <span className="capitalize">{car.fuel}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            <Gauge size={13} color="var(--primary-light)" />
-            <span className="capitalize">{car.transmission}</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            <Users size={13} color="var(--success)" />
-            <span>{car.seats} Seats</span>
-          </div>
-          <div className="flex items-center gap-1.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            <MapPin size={13} color="var(--warning)" />
-            <span>{car.location}</span>
-          </div>
-        </div>
-
-        {/* Book Button */}
-        <Link
-          to={`/cars/${car._id}`}
-          className="btn-primary w-full justify-center no-underline"
-          style={{ padding: '10px', fontSize: '0.9rem' }}
-        >
-          View Details & Book
-        </Link>
       </div>
     </div>
   );

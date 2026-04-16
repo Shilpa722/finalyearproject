@@ -1,11 +1,9 @@
-// ===== Login Page =====
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { toast } from 'react-toastify';
 import axios from 'axios';
-import { motion } from 'framer-motion';
 
 const Login = () => {
   const [email, setEmail] = useState('');
@@ -36,86 +34,98 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 pt-20" style={{ background: 'var(--gradient-hero)' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
-      >
-        <div className="glass-card p-8">
-          <div className="text-center mb-8">
-            <div className="w-14 h-14 mx-auto rounded-xl flex items-center justify-center mb-4" style={{ background: 'var(--gradient-primary)' }}>
-              <LogIn size={28} color="white" />
+    <div className="auth-container">
+      <div className="auth-card">
+        <div className="text-center mb-12">
+          <div className="w-16 h-16 bg-black rounded-[1.5rem] flex items-center justify-center mx-auto mb-6 shadow-2xl rotate-3 hover:rotate-0 transition-transform duration-500">
+            <KeyRound size={28} color="white" />
+          </div>
+          <h1 className="text-4xl font-black text-gray-900 tracking-tighter uppercase italic">Welcome</h1>
+          <p className="mt-3 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Access your NextZen account</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          <div>
+            <label className="input-label">Email Address</label>
+            <div className="relative">
+              <Mail size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                type="email"
+                className="auth-input pl-14"
+                placeholder="name@company.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
-            <h1 className="text-2xl font-bold gradient-text">Welcome Back</h1>
-            <p className="mt-2 text-sm" style={{ color: 'var(--text-muted)' }}>Sign in to your NextGen account</p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Email</label>
-              <div className="relative">
-                <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
-                <input
-                  type="email"
-                  className="input-field pl-10"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-              </div>
+          <div>
+            <div className="flex justify-between items-center mb-2">
+              <label className="input-label mb-0">Password</label>
+              <a href="#" className="text-[10px] font-black uppercase tracking-widest text-emerald-500 hover:text-emerald-600 transition-colors">Forgot?</a>
             </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>Password</label>
-              <div className="relative">
-                <Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  className="input-field pl-10 pr-10"
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-                <button
-                  type="button"
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
-                  style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                </button>
-              </div>
+            <div className="relative">
+              <Lock size={18} className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                className="auth-input pl-14 pr-14"
+                placeholder="••••••••"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 hover:text-black transition-colors focus:outline-none"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
             </div>
-
-            <button
-              type="submit"
-              className="btn-primary w-full justify-center"
-              disabled={loading}
-              style={{ opacity: loading ? 0.7 : 1 }}
-            >
-              {loading ? <span className="spinner" style={{ width: 20, height: 20, borderWidth: 2 }}></span> : <LogIn size={18} />}
-              {loading ? 'Signing in...' : 'Sign In'}
-            </button>
-          </form>
-
-          {/* Demo Credentials */}
-          <div className="mt-6 p-4 rounded-xl" style={{ background: 'rgba(99, 102, 241, 0.08)', border: '1px solid rgba(99, 102, 241, 0.15)' }}>
-            <p className="text-xs font-semibold mb-2" style={{ color: 'var(--primary-light)' }}>Demo Credentials:</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Admin: admin@nextgen.com / admin123</p>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>User: rahul@test.com / user123</p>
           </div>
 
-          <p className="text-center mt-6 text-sm" style={{ color: 'var(--text-muted)' }}>
-            Don't have an account?{' '}
-            <Link to="/register" className="font-semibold no-underline" style={{ color: 'var(--primary-light)' }}>Sign Up</Link>
+          <div className="flex items-center gap-3 group cursor-pointer" onClick={() => {}}>
+            <input id="remember-me" type="checkbox" className="hidden" />
+            <div className="w-5 h-5 border-2 border-gray-200 rounded-md flex items-center justify-center transition-all group-hover:border-black">
+              <div className="w-2.5 h-2.5 bg-black rounded-sm opacity-0 group-hover:opacity-20 transition-opacity"></div>
+            </div>
+            <label htmlFor="remember-me" className="text-[10px] font-black uppercase tracking-widest text-gray-400 cursor-pointer">Remember Device</label>
+          </div>
+
+          <button
+            type="submit"
+            className="btn-auth flex items-center justify-center gap-3"
+            disabled={loading}
+          >
+            {loading ? (
+              <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+            ) : (
+              <>Sign In <ChevronRight size={18} /></>
+            )}
+          </button>
+        </form>
+
+        <div className="mt-12 pt-8 border-t border-gray-50 text-center">
+          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
+            New to NextZen?{' '}
+            <Link to="/register" className="text-black hover:text-emerald-500 transition-colors">
+              Secure Account
+            </Link>
           </p>
         </div>
-      </motion.div>
+
+        {/* Demo Credentials - Subtle */}
+        <div className="mt-8 flex flex-col items-center gap-2 opacity-30 hover:opacity-100 transition-opacity duration-500">
+           <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">Dev Sandbox</span>
+           <div className="flex gap-4">
+             <span className="text-[9px] font-bold text-gray-500">Admin: admin@nextgen.com</span>
+             <span className="text-[9px] font-bold text-gray-500">User: rahul@test.com</span>
+           </div>
+        </div>
+      </div>
     </div>
+  );
   );
 };
 
